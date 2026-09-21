@@ -35,6 +35,7 @@ export interface TaskModalProps {
   ) => void;
   onDelete?: () => void | Promise<void>;
   onToggleSubtask?: (subtaskId: string) => void;
+  onBreakdownTask?: (taskId: string) => Promise<{ text: string }[]>;
   onAddComment?: (text: string) => void;
   onEditComment?: (commentId: string, text: string) => void;
   onRemoveComment?: (commentId: string) => void;
@@ -168,6 +169,7 @@ export function TaskModal({
   onCreate,
   onDelete,
   onToggleSubtask,
+  onBreakdownTask,
   onAddComment,
   onEditComment,
   onRemoveComment,
@@ -190,6 +192,8 @@ export function TaskModal({
   );
   const [addingSubtask, setAddingSubtask] = useState(false);
   const [newSubtaskText, setNewSubtaskText] = useState('');
+  const [breakingDown, setBreakingDown] = useState(false);
+  const [breakdownError, setBreakdownError] = useState<string | null>(null);
 
   // useEffect(() => {
   //   if (mode === 'create') {
@@ -311,6 +315,35 @@ export function TaskModal({
       subtasks: [...(draft.subtasks ?? []), { id: `s${Date.now()}`, text, done: false }],
     } : draft);
     setNewSubtaskText('');
+  };
+
+  const handleBreakdown = async () => {
+    if (!task || !onBreakdownTask || breakingDown) return;
+    
+    setBreakdownError(null);
+    setBreakingDown(true);
+
+    try {
+      const suggestions = await onBreakdownTask(task.id);
+      
+      const newSubtasks = suggestions.map((suggestion, i) => ({
+        id: `s${Date.now()}-${i}`,
+        text: suggestion.text,
+        done: false,
+      }));
+
+      setDraft(prev => {
+        const base = prev ?? { ...task };
+        return { ...base, subtasks: [...(base.subtasks ?? []), ...newSubtasks] };
+      });
+      
+      setTargetColumnId(columnId ?? columnOptions[0]?.id ?? '');
+      setInternalMode('edit');
+    } catch (err) {
+      setBreakdownError(err instanceof Error ? err.message : 'Failed to break down task.');
+    } finally {
+      setBreakingDown(false);
+    }
   };
 
   if (!task && !isCreating) return null;
@@ -446,13 +479,25 @@ export function TaskModal({
                 <h2 id="subtasks-heading" className={SECTION_LABEL_CLS}>
                   Subtasks{totalSubs > 0 ? ` ${doneSubs}/${totalSubs}` : ''}
                 </h2>
-                {!isEditing && !isCreating && (
-                  <Button variant="outline" tone="ember" size="sm">
+                {!isEditing && !isCreating && onBreakdownTask && (
+                  <Button
+                    variant="outline"
+                    tone="ember"
+                    size="sm"
+                    onClick={handleBreakdown}
+                    disabled={breakingDown}
+                  >
                     <Spark size={10} color="var(--ember)" />
-                    Break down with Clarity
+                    {breakingDown ? 'Breaking down…' : 'Break down with Clarity'}
                   </Button>
                 )}
               </div>
+
+              {breakdownError && (
+                <p className="font-ui text-[12px] mb-[10px] m-0" style={{ color: 'var(--rose)' }}>
+                  {breakdownError}
+                </p>
+              )}
 
               {totalSubs > 0 && (
                 <ul className="list-none m-0 p-0 flex flex-col gap-[10px] mb-[10px]">
