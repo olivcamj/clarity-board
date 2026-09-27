@@ -9,6 +9,7 @@ import { Droppable } from '../../components/Droppable';
 import { BoardHeader } from '../../components/BoardHeader';
 import { TaskCard } from '../../components/TaskCard';
 import { TaskModal } from '../../components/TaskModal';
+import { GenerateTasksModal } from '../../components/GenerateTasksModal';
 import { MobileBoardView } from '../../components/MobileBoardView';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
@@ -82,6 +83,7 @@ function TaskBoardInner() {
     updateTask,
     deleteTask,
     toggleSubtask,
+    breakdownTask,
     addComment,
     editComment,
     removeComment,
@@ -104,6 +106,7 @@ function TaskBoardInner() {
   const [searchQuery, setSearchQuery]     = useState('');
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [createColumnId, setCreateColumnId] = useState<string | null>(null);
+  const [generateOpen, setGenerateOpen]     = useState(false);
   const [teamMembers, setTeamMembers]       = useState<TeamMember[]>([]);
 
   // Fetch tasks whenever boardId changes
@@ -278,6 +281,7 @@ function TaskBoardInner() {
         teamPresence={teamPresence}
         hasTeammates={teamMembers.length > 1}
         onNewTask={() => setCreateColumnId('header')}
+        onGenerateWithAI={() => setGenerateOpen(true)}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
@@ -404,6 +408,7 @@ function TaskBoardInner() {
             setSelectedTaskId(null);
           }}
           onToggleSubtask={(subtaskId) => toggleSubtask(selectedTask.id, subtaskId)}
+          onBreakdownTask={breakdownTask}
           onAddComment={(text) => addComment(selectedTask.id, text)}
           onEditComment={(commentId, text) => editComment(selectedTask.id, commentId, text)}
           onRemoveComment={(commentId) => removeComment(selectedTask.id, commentId)}
@@ -421,6 +426,17 @@ function TaskBoardInner() {
           columnOptions={createColumnId === 'header' ? columnOptions : undefined}
           onClose={() => setCreateColumnId(null)}
           onCreate={handleCreateTask}
+        />
+      )}
+
+      {/* Generate tasks with AI modal */}
+      {generateOpen && (
+        <GenerateTasksModal
+          boardId={boardId}
+          onClose={() => setGenerateOpen(false)}
+          onAcceptSuggestion={(suggestion) =>
+            createTask({ ...suggestion, aiGenerated: true, source: 'ai' }, 'todo')
+          }
         />
       )}
 
