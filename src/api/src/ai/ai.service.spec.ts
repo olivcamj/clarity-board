@@ -14,6 +14,33 @@ jest.mock('@google/genai', () => ({
 
 describe('AiService', () => {
   let service: AiService;
+  const originalApiKey = process.env.GEMINI_API_KEY;
+
+  beforeAll(() => {
+    // Gemini is mocked above; the service only needs a key to construct.
+    process.env.GEMINI_API_KEY = 'test-key';
+  });
+
+  afterAll(() => {
+    if (originalApiKey === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = originalApiKey;
+  });
+
+  it('refuses to start without GEMINI_API_KEY', async () => {
+    delete process.env.GEMINI_API_KEY;
+    try {
+      await expect(
+        Test.createTestingModule({
+          providers: [
+            AiService,
+            { provide: PrismaService, useValue: mockPrismaService },
+          ],
+        }).compile(),
+      ).rejects.toThrow('GEMINI_API_KEY is not set');
+    } finally {
+      process.env.GEMINI_API_KEY = 'test-key';
+    }
+  });
 
   const mockBoard = {
     name: 'Sprint Board',
