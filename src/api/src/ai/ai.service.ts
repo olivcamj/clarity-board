@@ -52,6 +52,12 @@ const TASK_SUGGESTIONS_SCHEMA = {
   required: ['tasks'],
 };
 
+function isGeminiAuthError(err: unknown): boolean {
+  const status = (err as { status?: number })?.status;
+  const message = err instanceof Error ? err.message : String(err);
+  return status === 401 || status === 403 || /API key/i.test(message);
+}
+
 function buildUserPrompt(
   boardName: string,
   existingTaskTitles: string[],
@@ -123,7 +129,13 @@ export class AiService {
     apiKey: process.env.GEMINI_API_KEY,
   });
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {
+    if (!process.env.GEMINI_API_KEY) {
+      throw new Error(
+        'GEMINI_API_KEY is not set. Add it to src/api/.env (see .env.example) before starting the API.',
+      );
+    }
+  }
 
   async getUsage(userId: string): Promise<UsageDto> {
     const user = await this.prisma.user.findUnique({
@@ -260,7 +272,7 @@ export class AiService {
   ): Promise<string> {
     try {
       const response = await this.client.models.generateContent({
-        model: process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+        model: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
         contents: buildUserPrompt(boardName, existingTaskTitles, input),
         config: {
           systemInstruction: SYSTEM_PROMPT,
@@ -272,6 +284,11 @@ export class AiService {
       return response.text ?? '';
     } catch (err) {
       console.error('Gemini request failed:', err);
+      if (isGeminiAuthError(err)) {
+        throw new BadGatewayException(
+          'AI service is misconfigured (invalid Gemini API key)',
+        );
+      }
       throw new BadGatewayException('Failed to generate task suggestions');
     }
   }
@@ -283,7 +300,7 @@ export class AiService {
   ): Promise<string> {
     try {
       const response = await this.client.models.generateContent({
-        model: process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+        model: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
         contents: buildBreakdownPrompt(
           taskTitle,
           taskDescription,
@@ -299,6 +316,11 @@ export class AiService {
       return response.text ?? '';
     } catch (err) {
       console.error('Gemini request failed:', err);
+      if (isGeminiAuthError(err)) {
+        throw new BadGatewayException(
+          'AI service is misconfigured (invalid Gemini API key)',
+        );
+      }
       throw new BadGatewayException('Failed to generate subtask suggestions');
     }
   }
