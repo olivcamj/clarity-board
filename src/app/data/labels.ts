@@ -1,6 +1,7 @@
 // data/labels.ts — label key → display name + badge tone
 
 import type { LabelDef, LabelKey } from "@/types/task";
+import demoData from "../lib/demo/demo-data.json";
 
 export const LABELS: Record<LabelKey, LabelDef> = {
   design:   { name: "Design",   tone: "plum"  },
@@ -11,14 +12,9 @@ export const LABELS: Record<LabelKey, LabelDef> = {
   bug:      { name: "Bug",      tone: "bad"   },
 };
 
-/** Person-id → display name. Replace with your real user lookup. */
-export const PEOPLE_BY_ID: Record<string, string> = {
-  u1: "Mira Cho",
-  u2: "Alex Reyes",
-  u3: "Jules Park",
-  u4: "Noor Patel",
-  u5: "Sam Ito",
-  u6: "Devon Lee",
-};
+/** Person-id → display name for the demo dataset. Replace with your real user lookup. */
+export const PEOPLE_BY_ID: Record<string, string> = Object.fromEntries(
+  demoData.members.map(member => [member.id, member.name]),
+);
 
 export const personName = (id: string): string => PEOPLE_BY_ID[id] ?? id;

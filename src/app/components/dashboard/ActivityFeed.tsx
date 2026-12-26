@@ -3,7 +3,7 @@ import { Avatar } from '../../ui/Avatar';
 // Placeholder content — there's no activity-log backend yet. Once one
 // exists, swap this static array for a real fetch.
 const ACTIVITY = [
-  { id: 'a1', name: 'Jules Park', action: 'moved CB-129 to Doing', board: 'Launch v2.0', time: '2m' },
+  { id: 'a1', name: 'Kwame Mensah', action: 'moved CB-129 to Doing', board: 'Launch v2.0', time: '2m' },
   { id: 'a2', name: 'Theo Adeyemi', action: 'commented on CB-088', board: 'Brand & Marketing', time: '24m' },
   { id: 'a3', name: 'Mira Cho', action: 'created CB-201', board: 'Design System', time: '1h' },
 ];

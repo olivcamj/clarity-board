@@ -12,7 +12,7 @@
     "initials": "KS",
     "domain": "kiln.dev",
     "avatarColor": "var(--slate)",
-    "memberCount": 6,
+    "memberCount": 21,
     "boardCount": 6,
     "plan": {
       "tier": "Team",
@@ -50,28 +50,118 @@
       "boards": ["launch", "growth", "infra"]
     },
     {
-      "id": "u3", "name": "Jules Park", "email": "jules.park@kiln.dev",
+      "id": "u3", "name": "Kwame Mensah", "email": "kwame.mensah@kiln.dev",
       "role": "Eng", "team": "Engineering", "workspaceRole": "Member",
-      "initials": "JP", "openTasks": 6, "shippedTasks": 22,
+      "initials": "KM", "openTasks": 6, "shippedTasks": 22,
       "boards": ["launch", "mobile"]
     },
     {
-      "id": "u4", "name": "Noor Patel", "email": "noor.patel@kiln.dev",
+      "id": "u4", "name": "Noor Haddad", "email": "noor.haddad@kiln.dev",
       "role": "PM", "team": "Product", "workspaceRole": "Admin",
-      "initials": "NP", "openTasks": 3, "shippedTasks": 19,
+      "initials": "NH", "openTasks": 3, "shippedTasks": 19,
       "boards": ["launch", "growth", "brand"]
     },
     {
-      "id": "u5", "name": "Sam Ito", "email": "sam.ito@kiln.dev",
+      "id": "u5", "name": "Priya Raman", "email": "priya.raman@kiln.dev",
       "role": "QA", "team": "Quality", "workspaceRole": "Member",
-      "initials": "SI", "openTasks": 4, "shippedTasks": 15,
+      "initials": "PR", "openTasks": 4, "shippedTasks": 15,
       "boards": ["growth", "mobile"]
     },
     {
-      "id": "u6", "name": "Devon Lee", "email": "devon.lee@kiln.dev",
+      "id": "u6", "name": "Kai Kealoha", "email": "kai.kealoha@kiln.dev",
       "role": "Eng", "team": "Engineering", "workspaceRole": "Member",
-      "initials": "DL", "openTasks": 5, "shippedTasks": 26,
+      "initials": "KK", "openTasks": 5, "shippedTasks": 26,
       "boards": ["design", "mobile", "infra"]
+    },
+    {
+      "id": "u7", "name": "Jasmine Washington", "email": "jasmine.washington@kiln.dev",
+      "role": "Staff Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "JW", "openTasks": 4, "shippedTasks": 41,
+      "boards": ["launch",  "infra"]
+    },
+    {
+      "id": "u8", "name": "Marcus Johnson", "email": "marcus.johnson@kiln.dev",
+      "role": "Eng manager", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "MJ", "openTasks": 2, "shippedTasks": 37,
+      "boards": ["launch",  "mobile",  "infra"]
+    },
+    {
+      "id": "u9", "name": "DeShawn Brooks", "email": "deshawn.brooks@kiln.dev",
+      "role": "Senior Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "DB", "openTasks": 5, "shippedTasks": 24,
+      "boards": ["mobile"]
+    },
+    {
+      "id": "u10", "name": "Imani Carter", "email": "imani.carter@kiln.dev",
+      "role": "Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "IC", "openTasks": 3, "shippedTasks": 12,
+      "boards": ["mobile"]
+    },
+    {
+      "id": "u11", "name": "Andre Williams", "email": "andre.williams@kiln.dev",
+      "role": "Senior Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "AW", "openTasks": 4, "shippedTasks": 29,
+      "boards": ["infra"]
+    },
+    {
+      "id": "u12", "name": "Lukas Becker", "email": "lukas.becker@kiln.dev",
+      "role": "Senior Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "LB", "openTasks": 3, "shippedTasks": 31,
+      "boards": ["infra"]
+    },
+    {
+      "id": "u13", "name": "Sofia Rossi", "email": "sofia.rossi@kiln.dev",
+      "role": "Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "SR", "openTasks": 4, "shippedTasks": 14,
+      "boards": ["mobile"]
+    },
+    {
+      "id": "u14", "name": "Camille Laurent", "email": "camille.laurent@kiln.dev",
+      "role": "Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "CL", "openTasks": 5, "shippedTasks": 18,
+      "boards": ["launch",  "mobile"]
+    },
+    {
+      "id": "u15", "name": "Tyler Bennett", "email": "tyler.bennett@kiln.dev",
+      "role": "Staff Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "TB", "openTasks": 2, "shippedTasks": 44,
+      "boards": ["infra"]
+    },
+    {
+      "id": "u16", "name": "Siobhan O'Brien", "email": "siobhan.obrien@kiln.dev",
+      "role": "Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "SO", "openTasks": 3, "shippedTasks": 11,
+      "boards": ["mobile"]
+    },
+    {
+      "id": "u17", "name": "Tomasz Nowak", "email": "tomasz.nowak@kiln.dev",
+      "role": "Senior Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "TN", "openTasks": 4, "shippedTasks": 27,
+      "boards": ["infra"]
+    },
+    {
+      "id": "u18", "name": "Ryan Mitchell", "email": "ryan.mitchell@kiln.dev",
+      "role": "Senior Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "RM", "openTasks": 5, "shippedTasks": 33,
+      "boards": ["launch",  "infra"]
+    },
+    {
+      "id": "u19", "name": "Anastasia Sokolova", "email": "anastasia.sokolova@kiln.dev",
+      "role": "Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "AS", "openTasks": 4, "shippedTasks": 16,
+      "boards": ["mobile"]
+    },
+    {
+      "id": "u20", "name": "Oksana Kovalenko", "email": "oksana.kovalenko@kiln.dev",
+      "role": "Senior Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "OK", "openTasks": 3, "shippedTasks": 25,
+      "boards": ["mobile",  "infra"]
+    },
+    {
+      "id": "u21", "name": "Katie Anderson", "email": "katie.anderson@kiln.dev",
+      "role": "Eng", "team": "Engineering", "workspaceRole": "Member",
+      "initials": "KA", "openTasks": 4, "shippedTasks": 13,
+      "boards": ["infra"]
     }
   ],
 
@@ -81,7 +171,7 @@
       "tagline": "Ship Clarity AI and the v2 brand.",
       "myRole": "Owner", "health": "on-track", "pinned": true, "updated": "12m ago",
       "sprint": "Sprint 14", "active": 9, "done": 14, "total": 28,
-      "memberIds": ["u1", "u2", "u3", "u4"]
+      "memberIds": ["u1", "u2", "u3", "u4", "u7", "u8", "u14", "u18"]
     },
     {
       "id": "design", "name": "Design System", "color": "var(--slate)",
@@ -102,14 +192,14 @@
       "tagline": "iOS first, Android tracks behind by two weeks.",
       "myRole": "Editor", "health": "slipping", "pinned": false, "updated": "3d ago",
       "sprint": "Sprint 7", "active": 11, "done": 5, "total": 19,
-      "memberIds": ["u3", "u5", "u6"]
+      "memberIds": ["u3", "u5", "u6", "u8", "u9", "u10", "u13", "u14", "u16", "u19", "u20"]
     },
     {
       "id": "infra", "name": "Infra & Reliability", "color": "var(--ochre)",
       "tagline": "Quietly making everything else possible.",
       "myRole": "Viewer", "health": "on-track", "pinned": false, "updated": "4h ago",
       "sprint": "Sprint 14", "active": 3, "done": 8, "total": 13,
-      "memberIds": ["u2", "u6"]
+      "memberIds": ["u2", "u6", "u7", "u8", "u11", "u12", "u15", "u17", "u18", "u20", "u21"]
     },
     {
       "id": "brand", "name": "Brand & Marketing", "color": "var(--rose)",
@@ -230,6 +320,21 @@
         { "id": "s3", "text": "Accessibility review", "done": false }
       ],
       "comments": 3, "activity": 8
+    },
+    {
+      "id": "CB-147", "title": "Fix card drop flicker in Safari",
+      "description": "Cards briefly snap back to their old column after a drop in Safari 18. Repro on any board with 10+ cards.",
+      "board": "launch", "status": "todo", "priority": "high", "due": "2026-05-29", "sprint": "Sprint 14",
+      "labels": ["frontend", "bug"], "assignees": [],
+      "subtasks": [],
+      "comments": 1, "activity": 2
+    },
+    {
+      "id": "CB-150", "title": "Illustration brief for empty boards",
+      "board": "launch", "status": "todo", "priority": "low", "due": "2026-06-05", "sprint": "Sprint 14",
+      "labels": ["design"], "assignees": [],
+      "subtasks": [],
+      "comments": 0, "activity": 0
     }
   ],
 
