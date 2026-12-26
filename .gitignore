@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# editor / local tool config
+/.vscode/
+/.clerk/
+
+# Playwright screenshot session (contains a signed-in Clerk cookie)
+/scripts/.auth/
