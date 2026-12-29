@@ -3,7 +3,7 @@ import { ClerkWebhookController } from './clerk-webhook.controller';
 import { UserService } from '../user/user.service';
 import { Webhook } from 'svix';
 
-jest.mock('svix');
+jest.mock('svix', () => ({ Webhook: jest.fn() })); // Jest's automatic mock of svix crashed on load, so I replaced it with a simple explicit one
 jest.mock('@clerk/backend', () => ({
   createClerkClient: jest
     .fn()
