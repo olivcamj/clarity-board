@@ -63,6 +63,9 @@ describe('TaskService', () => {
       update: jest.fn().mockResolvedValue(mockPrismaTask),
       delete: jest.fn().mockResolvedValue(mockPrismaTask),
     },
+    user: {
+      findUnique: jest.fn().mockResolvedValue({ id: 'user-1', name: 'Alice' }),
+    },
     subtask: {
       aggregate: jest.fn().mockResolvedValue({ _max: { position: 0 } }),
       create: jest.fn().mockResolvedValue(mockSubtask),
@@ -82,6 +85,7 @@ describe('TaskService', () => {
     broadcastTaskCreated: jest.fn(),
     broadcastTaskUpdated: jest.fn(),
     broadcastTaskDeleted: jest.fn(),
+    broadcastTaskActivity: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -159,6 +163,16 @@ describe('TaskService', () => {
       expect(mockRealtimeGateway.broadcastTaskCreated).toHaveBeenCalledWith(
         'board-1',
         expect.objectContaining({ id: 'task-1' }),
+      );
+      expect(mockRealtimeGateway.broadcastTaskActivity).toHaveBeenCalledWith(
+        'board-1',
+        {
+          type: 'created',
+          taskId: 'task-1',
+          taskTitle: 'Fix bug',
+          boardId: 'board-1',
+          actor: { id: 'user-1', name: 'Alice' },
+        },
       );
     });
 
@@ -244,9 +258,11 @@ describe('TaskService', () => {
       const updatedTask = { ...mockPrismaTask, title: 'Updated title' };
       mockPrismaService.task.update.mockResolvedValueOnce(updatedTask);
 
-      const result = await service.update('task-1', {
-        title: 'Updated title',
-      } as any);
+      const result = await service.update(
+        'task-1',
+        { title: 'Updated title' } as any,
+        'user-1',
+      );
 
       expect(result.title).toBe('Updated title');
       expect(mockPrismaService.task.update).toHaveBeenCalledWith(
@@ -260,12 +276,22 @@ describe('TaskService', () => {
         'board-1',
         expect.objectContaining({ title: 'Updated title' }),
       );
+      expect(mockRealtimeGateway.broadcastTaskActivity).toHaveBeenCalledWith(
+        'board-1',
+        {
+          type: 'updated',
+          taskId: 'task-1',
+          taskTitle: 'Updated title',
+          boardId: 'board-1',
+          actor: { id: 'user-1', name: 'Alice' },
+        },
+      );
     });
 
     it('should set assignees when assigneeIds is provided', async () => {
       mockPrismaService.task.update.mockResolvedValueOnce(mockPrismaTask);
       const dto = { assigneeIds: ['user-2'] };
-      await service.update('task-1', dto as any);
+      await service.update('task-1', dto as any, 'user-1');
 
       expect(mockPrismaService.task.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -280,14 +306,14 @@ describe('TaskService', () => {
       mockPrismaService.task.findUnique.mockResolvedValueOnce(null);
 
       await expect(
-        service.update('bad-id', { title: 'X' } as any),
+        service.update('bad-id', { title: 'X' } as any, 'user-1'),
       ).rejects.toThrow(NotFoundException);
     });
   });
 
   describe('remove', () => {
     it('should delete the task and return a success message', async () => {
-      const result = await service.remove('task-1');
+      const result = await service.remove('task-1', 'user-1');
 
       expect(result).toEqual({ message: 'Task deleted successfully' });
       expect(mockPrismaService.task.delete).toHaveBeenCalledWith({
@@ -297,12 +323,24 @@ describe('TaskService', () => {
         'board-1',
         { id: 'task-1' },
       );
+      expect(mockRealtimeGateway.broadcastTaskActivity).toHaveBeenCalledWith(
+        'board-1',
+        {
+          type: 'deleted',
+          taskId: 'task-1',
+          taskTitle: 'Fix bug',
+          boardId: 'board-1',
+          actor: { id: 'user-1', name: 'Alice' },
+        },
+      );
     });
 
     it('should throw NotFoundException if task does not exist', async () => {
       mockPrismaService.task.findUnique.mockResolvedValueOnce(null);
 
-      await expect(service.remove('bad-id')).rejects.toThrow(NotFoundException);
+      await expect(service.remove('bad-id', 'user-1')).rejects.toThrow(
+        NotFoundException,
+      );
       expect(mockPrismaService.task.delete).not.toHaveBeenCalled();
       expect(mockRealtimeGateway.broadcastTaskDeleted).not.toHaveBeenCalled();
     });
