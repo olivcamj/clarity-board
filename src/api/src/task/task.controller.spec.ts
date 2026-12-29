@@ -109,22 +109,28 @@ describe('TaskController', () => {
   });
 
   describe('update', () => {
-    it('should call taskService.update with id and dto, then return the updated task', async () => {
+    it('should call taskService.update with id, dto, and userId, then return the updated task', async () => {
       const dto = { title: 'Updated title', status: 'REVIEW' as any };
 
-      const result = await controller.update('task-1', dto);
+      const result = await controller.update('task-1', dto, {
+        userId: 'user-1',
+      });
 
       expect(result).toEqual(mockTaskDto);
-      expect(mockTaskService.update).toHaveBeenCalledWith('task-1', dto);
+      expect(mockTaskService.update).toHaveBeenCalledWith(
+        'task-1',
+        dto,
+        'user-1',
+      );
     });
   });
 
   describe('remove', () => {
-    it('should call taskService.remove and return the success message', async () => {
-      const result = await controller.remove('task-1');
+    it('should call taskService.remove with id and userId, then return the success message', async () => {
+      const result = await controller.remove('task-1', { userId: 'user-1' });
 
       expect(result).toEqual({ message: 'Task deleted successfully' });
-      expect(mockTaskService.remove).toHaveBeenCalledWith('task-1');
+      expect(mockTaskService.remove).toHaveBeenCalledWith('task-1', 'user-1');
     });
   });
 
