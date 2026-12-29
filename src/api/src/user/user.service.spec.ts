@@ -193,7 +193,11 @@ describe('UserService', () => {
     it('should return user with teams (via memberships) and tasks', async () => {
       const membership = {
         role: 'EDITOR',
-        team: { id: 'team-1', name: 'Alpha Team' },
+        team: {
+          id: 'team-1',
+          name: 'Alpha Team',
+          workspaceId: 'workspace-1',
+        },
       };
       const userWithRelations = {
         ...mockDbUser,
@@ -206,7 +210,12 @@ describe('UserService', () => {
       const result = await service.getUserWithRelations('clerk-1');
 
       expect(result.teams).toEqual([
-        { id: 'team-1', name: 'Alpha Team', role: 'EDITOR' },
+        {
+          id: 'team-1',
+          name: 'Alpha Team',
+          role: 'EDITOR',
+          workspaceId: 'workspace-1',
+        },
       ]);
       expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -219,9 +228,9 @@ describe('UserService', () => {
     it('should throw NotFoundException when user not found', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
 
-      await expect(service.getUserWithRelations('bad-clerk-id')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.getUserWithRelations('bad-clerk-id'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
