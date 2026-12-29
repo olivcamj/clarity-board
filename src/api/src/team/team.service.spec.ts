@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { TeamService } from './team.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { WorkspaceService } from '../workspace/workspace.service';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { NotFoundException, BadRequestException } from '@nestjs/common';
 import { MemberRole } from '../../generated/client';
 
@@ -58,15 +59,32 @@ describe('TeamService', () => {
       findUnique: jest.fn().mockResolvedValue(mockMembership),
       findMany: jest.fn().mockResolvedValue(mockMembershipsWithUsers),
     },
+    user: {
+      findUnique: jest.fn().mockResolvedValue({
+        id: 'user-2',
+        name: 'Bob',
+        email: 'bob@example.com',
+      }),
+    },
     inviteToken: {
       create: jest.fn().mockResolvedValue(mockInvite),
       findUnique: jest.fn().mockResolvedValue(mockInvite),
-      update: jest.fn().mockResolvedValue({ ...mockInvite, usedAt: new Date() }),
+      update: jest
+        .fn()
+        .mockResolvedValue({ ...mockInvite, usedAt: new Date() }),
     },
   };
 
   const mockWorkspaceService = {
-    getMyWorkspaces: jest.fn().mockResolvedValue([{ id: 'workspace-1', name: 'My Workspace', role: MemberRole.ADMIN }]),
+    getMyWorkspaces: jest
+      .fn()
+      .mockResolvedValue([
+        { id: 'workspace-1', name: 'My Workspace', role: MemberRole.ADMIN },
+      ]),
+  };
+
+  const mockRealtimeGateway = {
+    broadcastMemberJoined: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -75,6 +93,7 @@ describe('TeamService', () => {
         TeamService,
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: WorkspaceService, useValue: mockWorkspaceService },
+        { provide: RealtimeGateway, useValue: mockRealtimeGateway },
       ],
     }).compile();
 
@@ -90,7 +109,9 @@ describe('TeamService', () => {
 
       expect(result.id).toBe('team-1');
       expect(result.name).toBe('Alpha Team');
-      expect(mockWorkspaceService.getMyWorkspaces).toHaveBeenCalledWith('user-1');
+      expect(mockWorkspaceService.getMyWorkspaces).toHaveBeenCalledWith(
+        'user-1',
+      );
       expect(mockPrismaService.team.create).toHaveBeenCalledWith({
         data: { name: 'Alpha Team', workspaceId: 'workspace-1' },
       });
@@ -205,7 +226,9 @@ describe('TeamService', () => {
 
     it('should throw NotFoundException if team does not exist', async () => {
       mockPrismaService.team.findUnique.mockResolvedValueOnce(null);
-      await expect(service.deleteTeam('bad-id')).rejects.toThrow(NotFoundException);
+      await expect(service.deleteTeam('bad-id')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should throw BadRequestException if the team still has boards', async () => {
@@ -213,13 +236,19 @@ describe('TeamService', () => {
         ...mockTeam,
         _count: { memberships: 1, boards: 2 },
       });
-      await expect(service.deleteTeam('team-1')).rejects.toThrow(BadRequestException);
+      await expect(service.deleteTeam('team-1')).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
   describe('createInvite', () => {
     it('should create an invite token and return a token and url', async () => {
-      const result = await service.createInvite('team-1', MemberRole.EDITOR, 'user-1');
+      const result = await service.createInvite(
+        'team-1',
+        MemberRole.EDITOR,
+        'user-1',
+      );
 
       expect(result.token).toBe('test-token-uuid');
       expect(result.url).toContain('test-token-uuid');
@@ -252,13 +281,22 @@ describe('TeamService', () => {
         where: { token: 'test-token-uuid' },
         data: { usedAt: expect.any(Date) },
       });
+      expect(mockRealtimeGateway.broadcastMemberJoined).toHaveBeenCalledWith(
+        'team-1',
+        {
+          id: 'user-2',
+          name: 'Bob',
+          email: 'bob@example.com',
+          role: MemberRole.EDITOR,
+        },
+      );
     });
 
     it('should throw NotFoundException for an invalid token', async () => {
       mockPrismaService.inviteToken.findUnique.mockResolvedValueOnce(null);
-      await expect(service.joinViaInvite('bad-token', 'user-2')).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.joinViaInvite('bad-token', 'user-2'),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException if the invite has already been used', async () => {
@@ -266,9 +304,9 @@ describe('TeamService', () => {
         ...mockInvite,
         usedAt: new Date(),
       });
-      await expect(service.joinViaInvite('test-token-uuid', 'user-2')).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.joinViaInvite('test-token-uuid', 'user-2'),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw BadRequestException if the invite has expired', async () => {
@@ -276,9 +314,9 @@ describe('TeamService', () => {
         ...mockInvite,
         expiresAt: new Date(Date.now() - 1000),
       });
-      await expect(service.joinViaInvite('test-token-uuid', 'user-2')).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.joinViaInvite('test-token-uuid', 'user-2'),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 });
