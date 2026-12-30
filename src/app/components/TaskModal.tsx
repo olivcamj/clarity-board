@@ -1,7 +1,7 @@
 'use client';
 
 import type { FormEvent, KeyboardEvent, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Task, Priority, Status, LabelKey } from '@/types/task';
 import { LABELS, personName } from '@/data/labels';
 import { formatDate, timeAgo } from '@/lib/utils';
@@ -12,6 +12,8 @@ import { Checkbox } from '../ui/Checkbox';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/Icon';
 import { Spark } from '../ui/Spark';
+import { marginNotes, type MarginNote } from '../lib/clarity/insights';
+import { ClarityMarginNotes } from './ClarityMarginNotes';
 
 export type ModalMode = 'view' | 'edit' | 'create';
 export type ColumnOption = { id: string; name: string; status?: Status };
@@ -42,6 +44,12 @@ export interface TaskModalProps {
   currentUserId?: string;
   /** Other users currently viewing this task, for a live "Also viewing" indicator. */
   viewers?: TeamMemberOption[];
+  /** Every task on the board. When given, Clarity shows margin notes in view mode. */
+  boardTasks?: Task[];
+  /** Applies an accepted margin-note suggestion without closing the modal. Falls back to onSave. */
+  onApplySuggestion?: (patch: Partial<Task>) => void;
+  /** "Today" for due-date checks. Defaults to now; the demo pins it to its seed date. */
+  today?: Date;
 }
 
 const STATUS_CONFIG: Record<Status, { label: string; dot: string }> = {
@@ -175,6 +183,9 @@ export function TaskModal({
   onRemoveComment,
   currentUserId,
   viewers = [],
+  boardTasks,
+  onApplySuggestion,
+  today,
 }: TaskModalProps) {
   const otherViewers = viewers.filter(viewer => viewer.id !== currentUserId);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -206,6 +217,20 @@ export function TaskModal({
 
   const isEditing  = internalMode === 'edit';
   const isCreating = internalMode === 'create';
+
+  const notes = useMemo(
+    () =>
+      task && boardTasks && internalMode === 'view'
+        ? marginNotes({
+            task,
+            boardTasks,
+            members: teamMembers,
+            today: today ?? new Date(),
+            canBreakdown: Boolean(onBreakdownTask),
+          })
+        : [],
+    [task, boardTasks, internalMode, teamMembers, today, onBreakdownTask],
+  );
 
   // Focus management + scroll lock
   useEffect(() => {
@@ -315,6 +340,16 @@ export function TaskModal({
       subtasks: [...(draft.subtasks ?? []), { id: `s${Date.now()}`, text, done: false }],
     } : draft);
     setNewSubtaskText('');
+  };
+
+  const handleApplyNote = (note: MarginNote) => {
+    if (!task || !note.action) return;
+    if (note.action.kind === 'breakdown') {
+      handleBreakdown();
+      return;
+    }
+    if (onApplySuggestion) onApplySuggestion(note.action.patch);
+    else onSave?.({ ...task, ...note.action.patch });
   };
 
   const handleBreakdown = async () => {
@@ -834,6 +869,10 @@ export function TaskModal({
                 </>
               )}
             </div>
+
+            {notes.length > 0 && (
+              <ClarityMarginNotes notes={notes} onApply={handleApplyNote} busy={breakingDown} />
+            )}
 
             <dl className="m-0 p-0">
 
